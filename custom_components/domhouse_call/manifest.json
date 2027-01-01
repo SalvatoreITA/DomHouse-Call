@@ -1,0 +1,13 @@
+{
+  "domain": "domhouse_call",
+  "name": "DomHouse Call",
+  "after_dependencies": ["camera", "go2rtc", "mobile_app", "notify", "stream"],
+  "codeowners": ["@SalvatoreITA"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/SalvatoreITA/DomHouse-Call",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/SalvatoreITA/DomHouse-Call/issues",
+  "version": "0.3.0"
+}

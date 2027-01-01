@@ -1,0 +1,17 @@
+chiama:
+  fields:
+    chiamata:
+      required: true
+      selector:
+        config_entry:
+          integration: domhouse_call
+    testo:
+      selector:
+        text:
+chiudi:
+  fields:
+    chiamata:
+      required: true
+      selector:
+        config_entry:
+          integration: domhouse_call
