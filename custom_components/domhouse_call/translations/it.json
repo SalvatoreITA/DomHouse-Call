@@ -1,0 +1,194 @@
+{
+  "title": "DomHouse Call",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nuova chiamata",
+        "description": "Salvatore Lentini · DomHouse.it",
+        "data": {
+          "nome": "Nome (es. Campanello)",
+          "testo": "Testo sotto al nome",
+          "telefoni": "Telefoni da far squillare",
+          "telecamera": "Telecamera (facoltativa)",
+          "durata": "Durata dello squillo",
+          "sblocco": "Chiedi lo sblocco del telefono per i pulsanti",
+          "voce": "Leggi il testo a voce quando rispondo"
+        },
+        "data_description": {
+          "telefoni": "Solo Android, con la Companion di Home Assistant e l'app DomHouse Call installate.",
+          "sblocco": "Consigliato se un pulsante apre cancelli o porte.",
+          "telecamera": "Se il video è lento da fuori casa, scegli il flusso a bassa risoluzione della telecamera."
+        }
+      },
+      "pulsanti": {
+        "title": "Pulsanti",
+        "description": "Fino a 4 pulsanti, visibili dopo aver risposto. Lascia vuoti quelli che non ti servono.\n\nSalvatore Lentini · DomHouse.it",
+        "data": {
+          "pulsante_1_nome": "Pulsante 1: nome",
+          "pulsante_1_azioni": "Pulsante 1: cosa fa",
+          "pulsante_2_nome": "Pulsante 2: nome",
+          "pulsante_2_azioni": "Pulsante 2: cosa fa",
+          "pulsante_3_nome": "Pulsante 3: nome",
+          "pulsante_3_azioni": "Pulsante 3: cosa fa",
+          "pulsante_4_nome": "Pulsante 4: nome",
+          "pulsante_4_azioni": "Pulsante 4: cosa fa"
+        }
+      },
+      "avvisi": {
+        "title": "Suoneria, chiamate perse e risposte",
+        "description": "Salvatore Lentini · DomHouse.it",
+        "data": {
+          "suoneria": "Suoneria",
+          "urgente": "Chiamata urgente",
+          "ripeti": "Se nessuno risponde, richiama (volte)",
+          "telefoni_riserva": "Telefoni di riserva",
+          "avviso_persa": "Avviso di chiamata persa",
+          "risposte_uscita": "Risposte rapide: chi parla",
+          "risposte_voce": "Risposte rapide: voce",
+          "risposte_testi": "Risposte rapide: messaggi"
+        },
+        "data_description": {
+          "suoneria": "Puoi anche sceglierne un'altra dalle impostazioni di notifica dell'app.",
+          "urgente": "Suona al volume della sveglia, anche in silenzioso. Per allarme e fumo tienilo come avviso in più, non come l'unico.",
+          "telefoni_riserva": "Squillano dal secondo giro, se nessuno ha risposto al primo.",
+          "risposte_uscita": "Per il Reolink scegli \"Play quick reply message\" (Riproduci messaggio di risposta rapida): usa i messaggi registrati nell'app Reolink. In alternativa scegli una cassa.",
+          "risposte_voce": "Solo se hai scelto una cassa.",
+          "risposte_testi": "Solo se hai scelto una cassa. Ad esempio \"Arrivo subito\". Fino a 6."
+        }
+      }
+    },
+    "error": {
+      "nessun_telefono": "Scegli almeno un telefono",
+      "pulsante_incompleto": "Metti sia il nome sia l'azione, oppure lascia vuoti entrambi",
+      "manca_voce": "Scegli la voce con cui leggere i messaggi",
+      "mancano_testi": "Scrivi almeno un messaggio"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Modifica chiamata",
+        "description": "Salvatore Lentini · DomHouse.it",
+        "data": {
+          "testo": "Testo sotto al nome",
+          "telefoni": "Telefoni da far squillare",
+          "telecamera": "Telecamera (facoltativa)",
+          "durata": "Durata dello squillo",
+          "sblocco": "Chiedi lo sblocco del telefono per i pulsanti",
+          "voce": "Leggi il testo a voce quando rispondo"
+        },
+        "data_description": {
+          "telefoni": "Solo Android, con la Companion di Home Assistant e l'app DomHouse Call installate.",
+          "sblocco": "Consigliato se un pulsante apre cancelli o porte.",
+          "telecamera": "Se il video è lento da fuori casa, scegli il flusso a bassa risoluzione della telecamera."
+        }
+      },
+      "pulsanti": {
+        "title": "Pulsanti",
+        "description": "Fino a 4 pulsanti, visibili dopo aver risposto. Lascia vuoti quelli che non ti servono.\n\nSalvatore Lentini · DomHouse.it",
+        "data": {
+          "pulsante_1_nome": "Pulsante 1: nome",
+          "pulsante_1_azioni": "Pulsante 1: cosa fa",
+          "pulsante_2_nome": "Pulsante 2: nome",
+          "pulsante_2_azioni": "Pulsante 2: cosa fa",
+          "pulsante_3_nome": "Pulsante 3: nome",
+          "pulsante_3_azioni": "Pulsante 3: cosa fa",
+          "pulsante_4_nome": "Pulsante 4: nome",
+          "pulsante_4_azioni": "Pulsante 4: cosa fa"
+        }
+      },
+      "avvisi": {
+        "title": "Suoneria, chiamate perse e risposte",
+        "description": "Salvatore Lentini · DomHouse.it",
+        "data": {
+          "suoneria": "Suoneria",
+          "urgente": "Chiamata urgente",
+          "ripeti": "Se nessuno risponde, richiama (volte)",
+          "telefoni_riserva": "Telefoni di riserva",
+          "avviso_persa": "Avviso di chiamata persa",
+          "risposte_uscita": "Risposte rapide: chi parla",
+          "risposte_voce": "Risposte rapide: voce",
+          "risposte_testi": "Risposte rapide: messaggi"
+        },
+        "data_description": {
+          "suoneria": "Puoi anche sceglierne un'altra dalle impostazioni di notifica dell'app.",
+          "urgente": "Suona al volume della sveglia, anche in silenzioso. Per allarme e fumo tienilo come avviso in più, non come l'unico.",
+          "telefoni_riserva": "Squillano dal secondo giro, se nessuno ha risposto al primo.",
+          "risposte_uscita": "Per il Reolink scegli \"Play quick reply message\" (Riproduci messaggio di risposta rapida): usa i messaggi registrati nell'app Reolink. In alternativa scegli una cassa.",
+          "risposte_voce": "Solo se hai scelto una cassa.",
+          "risposte_testi": "Solo se hai scelto una cassa. Ad esempio \"Arrivo subito\". Fino a 6."
+        }
+      }
+    },
+    "error": {
+      "nessun_telefono": "Scegli almeno un telefono",
+      "pulsante_incompleto": "Metti sia il nome sia l'azione, oppure lascia vuoti entrambi",
+      "manca_voce": "Scegli la voce con cui leggere i messaggi",
+      "mancano_testi": "Scrivi almeno un messaggio"
+    }
+  },
+  "entity": {
+    "button": {
+      "chiama": {
+        "name": "Fai squillare"
+      },
+      "chiudi": {
+        "name": "Chiudi"
+      }
+    },
+    "sensor": {
+      "stato": {
+        "name": "Stato",
+        "state": {
+          "a_riposo": "A riposo",
+          "squilla": "Squilla",
+          "risposta": "Risposta",
+          "rifiutata": "Rifiutata",
+          "persa": "Persa",
+          "chiusa": "Chiusa"
+        },
+        "state_attributes": {
+          "risposta_da": {
+            "name": "Risposta da"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "chiama": {
+      "name": "Chiama",
+      "description": "Fa squillare i telefoni della chiamata.",
+      "fields": {
+        "chiamata": {
+          "name": "Chiamata",
+          "description": "Quale chiamata far partire."
+        },
+        "testo": {
+          "name": "Testo",
+          "description": "Testo da mostrare al posto di quello configurato."
+        }
+      }
+    },
+    "chiudi": {
+      "name": "Chiudi",
+      "description": "Chiude la chiamata in corso.",
+      "fields": {
+        "chiamata": {
+          "name": "Chiamata",
+          "description": "Quale chiamata chiudere."
+        }
+      }
+    }
+  },
+  "selector": {
+    "suoneria": {
+      "options": {
+        "telefono": "Quella del telefono",
+        "campanello": "Campanello",
+        "avviso": "Avviso",
+        "allarme": "Allarme"
+      }
+    }
+  }
+}
