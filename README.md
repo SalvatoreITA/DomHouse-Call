@@ -36,6 +36,10 @@ Custom component per Home Assistant che fa **squillare il telefono come una vera
 
 🚧 **Presto disponibile.**
 
+![Anteprima dell'app DomHouse Call: chiamata in arrivo, dopo la risposta e registro chiamate](images/preview.png)
+
+*Anteprima illustrativa delle schermate, con immagini della telecamera di esempio.*
+
 È l'app che riceve la chiamata e mostra la schermata con video, pulsanti e registro. Funzionerà con **Android 8 o successivo**, accanto all'app ufficiale di Home Assistant. Non è prevista una versione per iPhone.
 
 Quando uscirà, la troverai nelle [Release](https://github.com/SalvatoreITA/DomHouse-Call/releases) di questa pagina: premi **Watch → Custom → Releases** per ricevere l'avviso.
