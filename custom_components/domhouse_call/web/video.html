@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video</title>
+<style>
+html,body{margin:0;height:100%;background:#1B1F24;overflow:hidden}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}
+video.attivo{visibility:visible}
+</style>
+</head>
+<body>
+<video id="rtc" autoplay playsinline muted></video>
+<video id="hls" autoplay playsinline muted></video>
+<script src="/domhouse_call/hls.light.min.js"></script>
+<script>
+"use strict";
+const CONF = /*CONF*/{};
+const vRtc = document.getElementById("rtc"), vHls = document.getElementById("hls");
+let attivo = null, forza = 1, hls = null, pc = null, provaHls = 0, provaRtc = 0;
+
+function app(nome) { try { window.App && window.App[nome](); } catch (e) { /* fuori dall'app */ } }
+function volume(v) { forza = v; if (attivo) { attivo.muted = v === 0; attivo.volume = v; } }
+function comando(nome, corpo) {
+  return fetch(nome, {
+    method: corpo ? "POST" : "GET", cache: "no-store",
+    headers: { "X-DomHouse-Token": CONF.token, ...(corpo && { "Content-Type": "application/json" }) },
+    body: corpo && JSON.stringify(corpo),
+  }).then((r) => r.json());
+}
+function scegli(v) {
+  if (attivo === v) return;
+  if (attivo) { attivo.classList.remove("attivo"); attivo.muted = true; }
+  attivo = v;
+  v.classList.add("attivo");
+  volume(forza);
+  // Se il telefono rifiuta l'audio, meglio il video muto che niente.
+  if (v.paused) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  document.title = v.id;
+  app("pronto");
+}
+function perso(v) {
+  if (attivo !== v) return;
+  v.classList.remove("attivo");
+  attivo = null;
+  document.title = "Video";
+  app("perso");
+}
+
+/* HLS: funziona anche fuori casa, con qualche secondo di ritardo. */
+async function avviaHls() {
+  if (!CONF.hls || !window.Hls || !Hls.isSupported() || hls) return;
+  let r;
+  try { r = await comando("flusso"); } catch (e) { r = {}; }
+  if (attivo === vRtc || hls) return;
+  if (!r.url) { riprovaHls(); return; }
+  hls = new Hls({ lowLatencyMode: true, backBufferLength: 10, liveSyncDurationCount: 2, maxLiveSyncPlaybackRate: 1.5 });
+  hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { fermaHls(); perso(vHls); riprovaHls(); } });
+  hls.loadSource(r.url);
+  hls.attachMedia(vHls);
+}
+function riprovaHls() { if (provaHls++ < 8) setTimeout(avviaHls, 1500); }
+function fermaHls() { if (hls) { hls.destroy(); hls = null; } }
+vHls.addEventListener("playing", () => { if (attivo !== vRtc && vHls.videoWidth) scegli(vHls); });
+vHls.addEventListener("loadeddata", () => vHls.play().catch(() => {}));
+
+/* WebRTC: quasi immediato in casa. */
+async function avviaRtc() {
+  if (!CONF.webrtc || !window.RTCPeerConnection) return;
+  pc = new RTCPeerConnection(CONF.webrtc);
+  pc.addTransceiver("video", { direction: "recvonly" });
+  pc.addTransceiver("audio", { direction: "recvonly" });
+  const flusso = new MediaStream();
+  pc.ontrack = (e) => { flusso.addTrack(e.track); vRtc.srcObject = flusso; vRtc.play().catch(() => {}); };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState !== "failed" && pc.connectionState !== "closed") return;
+    pc.close();
+    if (attivo === vRtc) { perso(vRtc); provaHls = 0; avviaHls(); }
+  };
+  await pc.setLocalDescription(await pc.createOffer());
+  await new Promise((fatto) => {
+    if (pc.iceGatheringState === "complete") return fatto();
+    pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && fatto();
+    setTimeout(fatto, 800);
+  });
+  const r = await comando("offerta", { sdp: pc.localDescription.sdp });
+  if (!r.sdp) throw new Error("offerta");
+  await pc.setRemoteDescription({ type: "answer", sdp: r.sdp });
+  for (const c of r.candidati) pc.addIceCandidate(c).catch(() => {});
+}
+const vistoRtc = () => { if (vRtc.videoWidth && !vRtc.paused) { scegli(vRtc); fermaHls(); } };
+vRtc.addEventListener("playing", vistoRtc);
+vRtc.addEventListener("resize", vistoRtc);
+
+avviaHls();
+/* A freddo il primo tentativo puo' scadere: intanto si vede l'HLS e si riprova. */
+function tentaRtc() {
+  avviaRtc().catch(() => {
+    if (pc) { pc.onconnectionstatechange = null; pc.close(); pc = null; }
+    if (++provaRtc < 3) setTimeout(tentaRtc, 1500);
+  });
+}
+tentaRtc();
+</script>
+</body>
+</html>
