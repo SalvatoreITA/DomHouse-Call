@@ -1,0 +1,175 @@
+blueprint:
+  name: DomHouse - DomHouse Call - Chiamami quando...
+  description: >
+    Fa squillare il telefono con **DomHouse Call** quando succede qualcosa in casa:
+    campanello, porta aperta, fumo, perdita d'acqua, blackout, lavatrice finita...
+
+    Telefoni, suoneria, telecamera, pulsanti e richiami si impostano dentro la chiamata.
+    Qui scegli solo **quando** farla partire.
+
+    📋 **Requisiti**: integrazione **DomHouse Call** con almeno una chiamata e app
+    **DomHouse Call** sul telefono.
+
+    ✏️ **Testo personalizzabile** con i segnaposto `{nome}`, `{stato}` e `{ora}`.
+
+    ⚠️ Per allarme, fumo e acqua è un avviso in più: non sostituisce sirene e rilevatori.
+
+    ⚙️ **Versione**: 1.0.0
+
+    👨‍💻 **Sviluppatore**: Salvatore Lentini
+
+    🌐 **Sito Web**: [www.domhouse.it](https://domhouse.it)
+  domain: automation
+  author: DomHouse.it
+  source_url: https://github.com/SalvatoreITA/DomHouse-Call/blob/main/blueprints/automation/domhouse/dh_domhouse_call_chiamami_quando.yaml
+  homeassistant:
+    min_version: "2026.1.0"
+  input:
+    sensori:
+      name: Sensori
+      description: Uno o più dispositivi che fanno partire la chiamata.
+      selector:
+        entity:
+          multiple: true
+    stati:
+      name: Stato che fa partire la chiamata
+      description: >
+        Di solito "on" (porta aperta, movimento, fumo, acqua...). Puoi sceglierne altri o scriverli
+        e premere Invio. Per i campanelli di tipo "event" non conta: la chiamata parte a ogni pressione.
+      default:
+        - "on"
+      selector:
+        select:
+          options:
+            - "on"
+            - "off"
+            - open
+            - unlocked
+            - triggered
+          multiple: true
+          custom_value: true
+    durata:
+      name: Da quanto tempo
+      description: Es. 5 minuti per un frigo rimasto aperto. Lascia 0 per chiamare subito.
+      default:
+        hours: 0
+        minutes: 0
+        seconds: 0
+      selector:
+        duration:
+    chiamata:
+      name: Chiamata DomHouse Call
+      description: La chiamata da far partire.
+      selector:
+        config_entry:
+          integration: domhouse_call
+    testo:
+      name: Testo della chiamata
+      description: >
+        Appare sullo schermo e viene letto a voce quando rispondi. Segnaposto: {nome}, {stato}, {ora}.
+        Lascia vuoto per usare il testo impostato nella chiamata.
+      default: "Attenzione: {nome}"
+      selector:
+        text:
+    richiama_al_ritorno:
+      name: Chiama anche se il sensore torna online già attivo
+      description: >
+        Attivalo per fumo, acqua e gas: se il sensore era scollegato o Home Assistant si è riavviato
+        e risulta attivo, ti chiama. Lascialo spento per campanelli e porte, così eviti falsi squilli.
+      default: false
+      selector:
+        boolean:
+    solo_fuori_casa:
+      name: Solo se non c'è nessuno in casa (Opzionale)
+      description: Scegli le persone. Ti chiama solo se sono tutte fuori. Lascia vuoto per chiamare sempre.
+      default: []
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    usa_fascia:
+      name: Limita a una fascia oraria
+      description: Se spento ti chiama a qualsiasi ora. Per fumo, acqua e allarme lascialo spento.
+      default: false
+      selector:
+        boolean:
+    ora_inizio:
+      name: Dalle
+      default: "08:00:00"
+      selector:
+        time:
+    ora_fine:
+      name: Alle
+      description: Può anche superare la mezzanotte, es. dalle 22 alle 7.
+      default: "22:00:00"
+      selector:
+        time:
+    pausa:
+      name: Pausa minima tra due chiamate
+      description: Evita chiamate a raffica. In questo tempo gli altri scatti non fanno squillare. 0 = nessuna pausa.
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 120
+          unit_of_measurement: min
+          mode: slider
+
+mode: single
+max_exceeded: silent
+
+variables:
+  testo_var: !input testo
+  ritorno_var: !input richiama_al_ritorno
+  persone_var: !input solo_fuori_casa
+  fascia_var: !input usa_fascia
+  pausa_var: !input pausa
+
+triggers:
+  - trigger: state
+    entity_id: !input sensori
+    to: !input stati
+    for: !input durata
+    id: stato
+  # Campanelli di tipo "event": lo stato è l'ora dell'ultima pressione
+  - trigger: state
+    entity_id: !input sensori
+    to:
+    id: evento
+
+conditions:
+  # Niente falsi squilli quando un sensore torna online o riparte Home Assistant
+  - condition: template
+    value_template: >
+      {% set nulli = ['unavailable', 'unknown'] %}
+      {% set evento = trigger.entity_id.startswith('event.') %}
+      {% if trigger.to_state is none or trigger.to_state.state in nulli %}
+        false
+      {% elif trigger.id == 'evento' %}
+        {{ evento and (now().timestamp() - as_timestamp(trigger.to_state.state, 0)) | abs < 30 }}
+      {% elif evento %}
+        false
+      {% else %}
+        {{ ritorno_var or (trigger.from_state is not none and trigger.from_state.state not in nulli) }}
+      {% endif %}
+  - condition: template
+    value_template: "{{ persone_var | select('is_state', 'home') | list | count == 0 }}"
+  - condition: or
+    conditions:
+      - "{{ not fascia_var }}"
+      - condition: time
+        after: !input ora_inizio
+        before: !input ora_fine
+  - condition: template
+    value_template: >
+      {% set ultima = this.attributes.last_triggered %}
+      {{ ultima is none or (now() - ultima).total_seconds() >= pausa_var * 60 }}
+
+actions:
+  - action: domhouse_call.chiama
+    data:
+      chiamata: !input chiamata
+      testo: >
+        {{ testo_var | replace('{nome}', trigger.to_state.name)
+                     | replace('{stato}', state_translated(trigger.entity_id))
+                     | replace('{ora}', now().strftime('%H:%M')) }}
