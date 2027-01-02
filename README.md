@@ -13,7 +13,7 @@ Custom component per Home Assistant che fa **squillare il telefono come una vera
 > [!IMPORTANT]
 > Per ricevere le chiamate serve l'app Android **DomHouse Call**, **presto disponibile**. Senza app l'integrazione si installa e si configura, ma il telefono non squilla.
 
-**Indice:** [Caratteristiche](#caratteristiche) · [App Android](#app) · [Requisiti](#requisiti) · [Installazione](#installazione) · [Configurazione](#configurazione) · [Risposte rapide](#risposte) · [Automazioni](#automazioni) · [Entità](#entita) · [Come funziona](#funziona) · [Sicurezza](#sicurezza) · [Problemi comuni](#problemi)
+**Indice:** [Caratteristiche](#caratteristiche) · [App Android](#app) · [Requisiti](#requisiti) · [Installazione](#installazione) · [Configurazione](#configurazione) · [Risposte rapide](#risposte) · [Blueprint](#blueprint) · [Automazioni](#automazioni) · [Entità](#entita) · [Come funziona](#funziona) · [Sicurezza](#sicurezza) · [Problemi comuni](#problemi)
 
 <a id="caratteristiche"></a>
 
@@ -101,11 +101,27 @@ Dopo aver risposto puoi far dire un messaggio, ad esempio "Arrivo subito".
 - **Campanello Reolink**: scegli l'entità `select` **Play quick reply message**. Parla il campanello, con i messaggi registrati nell'app Reolink.
 - **Cassa**: scegli un `media_player`, una voce `tts` e scrivi fino a 6 messaggi.
 
+<a id="blueprint"></a>
+
+## 🧩 Blueprint "Chiamami quando..."
+
+Per far partire una chiamata senza scrivere YAML: scegli i sensori, la chiamata e il testo.
+
+[![Importa il blueprint in Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSalvatoreITA%2FDomHouse-Call%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fdomhouse%2Fdh_domhouse_call_chiamami_quando.yaml)
+
+- **Sensori**: uno o più, per porte, movimento, fumo, acqua, blackout e campanelli, anche di tipo `event`.
+- **Durata**: ad esempio solo se il frigo resta aperto da 5 minuti.
+- **Testo** con i segnaposto `{nome}`, `{stato}` e `{ora}`.
+- **Filtri facoltativi**: solo se non c'è nessuno in casa, solo in una fascia oraria.
+- **Pausa minima** tra due chiamate, per evitare squilli a raffica.
+
+Per fumo, acqua e gas accendi **Chiama anche se il sensore torna online già attivo**. Se preferisci copiarlo a mano, il file è [qui](blueprints/automation/domhouse/dh_domhouse_call_chiamami_quando.yaml) e va in `config/blueprints/automation/domhouse/`.
+
 <a id="automazioni"></a>
 
 ## 🤖 Automazioni
 
-Il modo più semplice è premere il pulsante della chiamata:
+Se preferisci scrivere la tua automazione, il modo più semplice è premere il pulsante della chiamata:
 
 ```yaml
 triggers:
